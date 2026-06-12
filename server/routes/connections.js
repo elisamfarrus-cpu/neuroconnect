@@ -8,7 +8,7 @@ const router = express.Router()
 router.get('/', authenticate, (req, res) => {
   const connections = db.prepare(`
     SELECT c.id, c.status, c.created_at,
-           u.id AS user_id, u.username, u.display_name, u.avatar,
+           u.id AS user_id, u.username, u.display_name, u.avatar, u.photo,
            np.neurotype, l.city, l.province
     FROM connections c
     JOIN users u ON u.id = CASE WHEN c.user_id = ? THEN c.connected_user_id ELSE c.user_id END
@@ -20,7 +20,7 @@ router.get('/', authenticate, (req, res) => {
 
   const pending = db.prepare(`
     SELECT c.id, c.created_at,
-           u.id AS user_id, u.username, u.display_name, u.avatar,
+           u.id AS user_id, u.username, u.display_name, u.avatar, u.photo,
            np.neurotype, l.city
     FROM connections c
     JOIN users u ON u.id = c.user_id

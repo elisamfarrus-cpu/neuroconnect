@@ -2,13 +2,15 @@ const API = {
   base: '',
   token: localStorage.getItem('token'),
 
-  async request(method, path, body) {
-    const opts = {
-      method,
-      headers: { 'Content-Type': 'application/json' },
+  async request(method, path, body, isFormData = false) {
+    const opts = { method }
+    if (this.token) opts.headers = { 'Authorization': `Bearer ${this.token}` }
+    if (body && !isFormData) {
+      opts.headers = { ...opts.headers, 'Content-Type': 'application/json' }
+      opts.body = JSON.stringify(body)
+    } else if (body && isFormData) {
+      opts.body = body
     }
-    if (this.token) opts.headers['Authorization'] = `Bearer ${this.token}`
-    if (body) opts.body = JSON.stringify(body)
 
     const res = await fetch(this.base + path, opts)
     const data = await res.json()
@@ -44,8 +46,20 @@ const API = {
     return this.request('PUT', '/api/profile/interests', { interests })
   },
 
+  uploadPhoto(formData) {
+    return this.request('POST', '/api/profile/photo', formData, true)
+  },
+
+  updateCuriosities(curiosities) {
+    return this.request('PUT', '/api/profile/curiosities', { curiosities })
+  },
+
   getInterests() {
     return this.request('GET', '/api/explore/interests')
+  },
+
+  getCuriosities() {
+    return this.request('GET', '/api/explore/curiosities')
   },
 
   exploreNearby(params) {

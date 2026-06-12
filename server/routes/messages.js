@@ -9,7 +9,7 @@ router.get('/conversations', authenticate, (req, res) => {
   const conversations = db.prepare(`
     SELECT DISTINCT
       CASE WHEN m.sender_id = ? THEN m.receiver_id ELSE m.sender_id END AS other_user_id,
-      u.display_name, u.username, u.avatar,
+      u.display_name, u.username, u.avatar, u.photo,
       (SELECT content FROM messages WHERE (sender_id = ? AND receiver_id = other_user_id) OR (sender_id = other_user_id AND receiver_id = ?) ORDER BY created_at DESC LIMIT 1) AS last_message,
       (SELECT created_at FROM messages WHERE (sender_id = ? AND receiver_id = other_user_id) OR (sender_id = other_user_id AND receiver_id = ?) ORDER BY created_at DESC LIMIT 1) AS last_time
     FROM messages m

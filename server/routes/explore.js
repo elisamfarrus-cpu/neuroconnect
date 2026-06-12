@@ -29,7 +29,7 @@ router.get('/nearby', authenticate, (req, res) => {
   const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : ''
 
   const users = db.prepare(`
-    SELECT u.id, u.username, u.display_name, u.bio, u.avatar,
+    SELECT u.id, u.username, u.display_name, u.bio, u.avatar, u.photo, u.gender, u.sexual_orientation,
            np.neurotype, np.subtype,
            l.lat, l.lng, l.city, l.province, l.community, l.neighborhood, l.show_exact, l.radius_km
     FROM locations l
@@ -56,9 +56,14 @@ router.get('/interests', authenticate, (req, res) => {
   res.json(interests)
 })
 
+router.get('/curiosities', authenticate, (req, res) => {
+  const curiosities = db.prepare('SELECT * FROM curiosities ORDER BY category, name').all()
+  res.json(curiosities)
+})
+
 router.get('/user/:id', authenticate, (req, res) => {
   const user = db.prepare(`
-    SELECT u.id, u.username, u.display_name, u.bio, u.avatar, u.birth_year,
+    SELECT u.id, u.username, u.display_name, u.bio, u.avatar, u.photo, u.gender, u.sexual_orientation, u.birth_year,
            np.neurotype, np.subtype, np.communication_style,
            l.city, l.province, l.community
     FROM users u
@@ -76,7 +81,14 @@ router.get('/user/:id', authenticate, (req, res) => {
     WHERE ui.user_id = ?
   `).all(req.params.id)
 
-  res.json({ ...user, interests })
+  const curiosities = db.prepare(`
+    SELECT c.name, c.category
+    FROM curiosities c
+    JOIN user_curiosities uc ON uc.curiosity_id = c.id
+    WHERE uc.user_id = ?
+  `).all(req.params.id)
+
+  res.json({ ...user, interests, curiosities })
 })
 
 module.exports = router

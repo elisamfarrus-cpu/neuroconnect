@@ -1,30 +1,35 @@
 let drawingCanvas, drawingCtx, isDrawing = false
-let drawingHistory = []
-let drawingReceiverId = null
-let currentDrawingStroke = []
+let drawingHistory = [], drawingReceiverId = null, currentDrawingStroke = []
 
 function openDrawing(receiverId) {
   drawingReceiverId = receiverId
-  document.getElementById('drawing-modal').classList.remove('hidden')
+  const modal = new bootstrap.Modal(document.getElementById('drawing-modal'))
+  modal.show()
 
-  drawingCanvas = document.getElementById('draw-canvas')
-  drawingCtx = drawingCanvas.getContext('2d')
-  drawingCtx.strokeStyle = '#6C63FF'
-  drawingCtx.lineWidth = 4
-  drawingCtx.lineCap = 'round'
-  drawingCtx.lineJoin = 'round'
+  setTimeout(() => {
+    drawingCanvas = document.getElementById('draw-canvas')
+    drawingCanvas.width = drawingCanvas.offsetWidth
+    drawingCanvas.height = 350
+    drawingCtx = drawingCanvas.getContext('2d')
+    drawingCtx.strokeStyle = '#6C63FF'
+    drawingCtx.lineWidth = 4
+    drawingCtx.lineCap = 'round'
+    drawingCtx.lineJoin = 'round'
+    drawingHistory = []
+    currentDrawingStroke = []
 
-  drawingCanvas.onmousedown = startDraw
-  drawingCanvas.onmousemove = draw
-  drawingCanvas.onmouseup = stopDraw
-  drawingCanvas.onmouseleave = stopDraw
-  drawingCanvas.ontouchstart = e => { e.preventDefault(); startDraw(e.touches[0]) }
-  drawingCanvas.ontouchmove = e => { e.preventDefault(); draw(e.touches[0]) }
-  drawingCanvas.ontouchend = stopDraw
+    drawingCanvas.onmousedown = startDraw
+    drawingCanvas.onmousemove = draw
+    drawingCanvas.onmouseup = stopDraw
+    drawingCanvas.onmouseleave = stopDraw
+    drawingCanvas.ontouchstart = e => { e.preventDefault(); startDraw(e.touches[0]) }
+    drawingCanvas.ontouchmove = e => { e.preventDefault(); draw(e.touches[0]) }
+    drawingCanvas.ontouchend = stopDraw
+  }, 300)
 }
 
 function closeDrawing() {
-  document.getElementById('drawing-modal').classList.add('hidden')
+  bootstrap.Modal.getInstance(document.getElementById('drawing-modal'))?.hide()
   drawingReceiverId = null
 }
 
@@ -68,34 +73,25 @@ function clearCanvas() {
 }
 
 function undoCanvas() {
-  if (drawingHistory.length === 0) return
+  if (!drawingHistory.length) return
   drawingHistory.pop()
-  redrawAll()
-}
-
-function redrawAll() {
   drawingCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height)
   for (const stroke of drawingHistory) {
     if (stroke.length < 2) continue
     drawingCtx.beginPath()
-    drawingCtx.strokeStyle = '#6C63FF'
-    drawingCtx.lineWidth = 4
+    drawingCtx.strokeStyle = document.getElementById('draw-color').value
+    drawingCtx.lineWidth = document.getElementById('draw-size').value
     drawingCtx.moveTo(stroke[0].x, stroke[0].y)
-    for (let i = 1; i < stroke.length; i++) {
-      drawingCtx.lineTo(stroke[i].x, stroke[i].y)
-    }
+    for (let i = 1; i < stroke.length; i++) drawingCtx.lineTo(stroke[i].x, stroke[i].y)
     drawingCtx.stroke()
   }
 }
 
 async function sendDrawing() {
   if (!drawingReceiverId || drawingHistory.length === 0) return
-  const dataUrl = drawingCanvas.toDataURL('image/png')
   try {
-    await API.sendDrawing(drawingReceiverId, dataUrl)
+    await API.sendDrawing(drawingReceiverId, drawingCanvas.toDataURL('image/png'))
     closeDrawing()
     if (typeof loadMessages === 'function') loadMessages(drawingReceiverId)
-  } catch (e) {
-    alert('Error al enviar dibujo: ' + e.message)
-  }
+  } catch(e) { alert('Error: '+e.message) }
 }

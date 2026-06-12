@@ -6,6 +6,10 @@ const db = new Database(path.join(__dirname, '..', 'data.db'))
 db.pragma('journal_mode = WAL')
 db.pragma('foreign_keys = ON')
 
+function addColumn(table, column, def) {
+  try { db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`) } catch (e) {}
+}
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
@@ -15,6 +19,9 @@ db.exec(`
     display_name TEXT,
     bio TEXT,
     avatar TEXT DEFAULT 'default',
+    photo TEXT,
+    gender TEXT,
+    sexual_orientation TEXT,
     birth_year INTEGER,
     created_at TEXT DEFAULT (datetime('now'))
   );
@@ -35,8 +42,8 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS locations (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL UNIQUE,
-    lat REAL NOT NULL,
-    lng REAL NOT NULL,
+    lat REAL,
+    lng REAL,
     address TEXT,
     city TEXT,
     province TEXT,
@@ -61,6 +68,20 @@ db.exec(`
     PRIMARY KEY (user_id, interest_id),
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (interest_id) REFERENCES interests(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS curiosities (
+    id TEXT PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL,
+    category TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS user_curiosities (
+    user_id TEXT NOT NULL,
+    curiosity_id TEXT NOT NULL,
+    PRIMARY KEY (user_id, curiosity_id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (curiosity_id) REFERENCES curiosities(id)
   );
 
   CREATE TABLE IF NOT EXISTS messages (
@@ -88,5 +109,9 @@ db.exec(`
     FOREIGN KEY (connected_user_id) REFERENCES users(id)
   );
 `)
+
+addColumn('users', 'photo', 'TEXT')
+addColumn('users', 'gender', 'TEXT')
+addColumn('users', 'sexual_orientation', 'TEXT')
 
 module.exports = db
