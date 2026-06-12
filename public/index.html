@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroConnect</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="drawing-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Dibujar</h2>
+        <button class="btn-icon" onclick="closeDrawing()">✕</button>
+      </div>
+      <div class="drawing-tools">
+        <label>Color: <input type="color" id="draw-color" value="#6C63FF"></label>
+        <label>Tamaño: <input type="range" id="draw-size" min="1" max="20" value="4"></label>
+        <button class="btn-small" onclick="clearCanvas()">Limpiar</button>
+        <button class="btn-small" onclick="undoCanvas()">Deshacer</button>
+      </div>
+      <canvas id="draw-canvas" width="500" height="400"></canvas>
+      <div class="modal-actions">
+        <button class="btn" onclick="sendDrawing()">Enviar dibujo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="api.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
